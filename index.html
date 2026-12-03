@@ -1123,6 +1123,21 @@ header { justify-content: flex-end; }
 
 <script>
 const WORKER = "https://bus.aivarmae678.workers.dev";
+// Reaalaeg otse Tallinna API-st (lubab brauseripäringuid); Worker on varuks.
+const LIVE_SOURCES = [
+  id => `https://transport.tallinn.ee/siri-stop-departures.php?stopid=${id}`,
+  id => `${WORKER}/?stopid=${id}`
+];
+
+async function fetchLive(stopId) {
+  for (const src of LIVE_SOURCES) {
+    try {
+      const res = await fetch(src(stopId), { cache: "no-store" });
+      if (res.ok) return await res.text();
+    } catch (e) {}
+  }
+  throw new Error("Reaalaja andmed pole kättesaadavad");
+}
 
 const TRAM_HOBUJAAMA = ["3604"];
 const TRAM_POHJA = ["1221", "110"];
@@ -1222,10 +1237,8 @@ async function fetchStop(key) {
     let usedId = null;
 
     for (const stopId of r.stops) {
-      const res = await fetch(`${WORKER}/?stopid=${stopId}`);
-      if (!res.ok) continue;
-
-      const text = await res.text();
+      let text;
+      try { text = await fetchLive(stopId); } catch (e) { continue; }
       const rows = text.trim().split("\n").slice(1).map(l => l.split(","));
 
       const found = rows
@@ -1398,10 +1411,17 @@ function buildTT(routesText, stopsText) {
   ttState = "ok";
 }
 
+// Esmalt sama kausta data/ (GitHub Action uuendab seda iga päev), siis Worker.
 async function fetchTTFile(name) {
-  const res = await fetch(`${WORKER}/?file=${name}`);
-  if (!res.ok) throw new Error(name + " " + res.status);
-  return res.text();
+  for (const url of [`data/${name}.txt`, `${WORKER}/?file=${name}`]) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (/^﻿?(RouteNum|ID);/.test(text)) return text;
+    } catch (e) {}
+  }
+  throw new Error(name + " puudub");
 }
 
 function loadTimetable() {
@@ -1554,7 +1574,7 @@ function renderSheet(scroll) {
   if (ttState === "loading" && !TT) {
     note.textContent = "Laadin kogu päeva sõiduplaani...";
   } else if (ttState === "fail") {
-    note.textContent = "Kogu päeva sõiduplaani ei saanud laadida (Worker vajab ?file= tuge). Näitan ainult järgmise ~1 h reaalaja väljumisi.";
+    note.textContent = "Kogu päeva sõiduplaani ei saanud laadida (data/ kaust puudub). Näitan ainult järgmise ~1 h reaalaja väljumisi.";
   } else if (!items.length) {
     note.textContent = "Väljumisi ei leitud.";
   } else {
