@@ -1515,6 +1515,7 @@ function openSheet(key) {
   document.getElementById("sheetBg").hidden = false;
   sheet.hidden = false;
   renderSheet(true);
+  warmPip();
 
   if (!TT) loadTimetable().then(() => { if (sheetKey === key) renderSheet(true); });
 }
@@ -1600,6 +1601,7 @@ document.getElementById("shList").addEventListener("click", e => {
   const chip = e.target.closest(".chip");
   if (!chip || chip.classList.contains("past") || !sheetKey) return;
   selectTime(sheetKey, +chip.dataset.s, +chip.dataset.t, chip.classList.contains("live"));
+  openPip(false);   // avaneb kohe ujuva aknana (sama puudutus)
   closeSheet();
 });
 
@@ -1807,26 +1809,40 @@ function togglePip() {
     return;
   }
 
+  openPip(true);
+}
+
+// Avab ujuva akna. Peab olema kutsutud otse puudutuse käsitlejast (ilma await'ita).
+// loud=false -> vigade korral teadet ei näita (automaatne avamine aja valimisel)
+function openPip(loud) {
+  if (!sel || !HTMLCanvasElement.prototype.captureStream) return;
+  ensurePip();
+  if (document.pictureInPictureElement || pipVideo.webkitPresentationMode === "picture-in-picture") {
+    drawPip(); // aken juba lahti -> lihtsalt uus aeg
+    return;
+  }
+  const say = msg => { if (loud) alert(msg); };
+
   drawPip();
   const playP = pipVideo.play();
   if (playP) playP.catch(() => {});
 
   if (pipVideo.readyState < 1) {
-    // video pole veel valmis – järgmine puudutus töötab
-    alert("Ujuv aken valmistub, puuduta nuppu uuesti.");
+    // video pole veel valmis – nupp töötab järgmisel puudutusel
+    say("Ujuv aken valmistub, puuduta nuppu uuesti.");
     return;
   }
 
   try {
     if (document.pictureInPictureEnabled && pipVideo.requestPictureInPicture) {
-      pipVideo.requestPictureInPicture().catch(e => alert("Ujuvat akent ei õnnestunud avada: " + e.message));
+      pipVideo.requestPictureInPicture().catch(e => say("Ujuvat akent ei õnnestunud avada: " + e.message));
     } else if (pipVideo.webkitSupportsPresentationMode && pipVideo.webkitSupportsPresentationMode("picture-in-picture")) {
       pipVideo.webkitSetPresentationMode("picture-in-picture");
     } else {
-      alert("See brauser ei toeta pilt-pildis akent.");
+      say("See brauser ei toeta pilt-pildis akent.");
     }
   } catch (e) {
-    alert("Ujuvat akent ei õnnestunud avada: " + e.message);
+    say("Ujuvat akent ei õnnestunud avada: " + e.message);
   }
 }
 
@@ -2169,6 +2185,7 @@ else if (activeTab === "weather") fetchWeather();
 else fetchAll();
 
 loadTimetable();
+warmPip();   // video valmis enne esimest puudutust
 
 // Taimer peab edasi käima ka teistes sakkides, et valitud väljumine uueneks
 setInterval(() => { if (activeTab === "transport" || sel) fetchAll(); }, 30000);
