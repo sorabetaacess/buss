@@ -711,18 +711,18 @@ header { justify-content: flex-end; }
 .sheet-hint { font-size: 10px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .sheet-hint i { font-style: normal; display: inline-flex; align-items: center; gap: 4px; }
 .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; overscroll-behavior: contain; }
-.hr { display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: start; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
-.hr-h { font-size: 15px; font-weight: 900; color: var(--accent); padding-top: 5px; font-variant-numeric: tabular-nums; }
+.hr { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: start; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.hr-h { font-size: 20px; font-weight: 900; color: var(--accent); padding-top: 9px; font-variant-numeric: tabular-nums; }
 .hr.past .hr-h { color: #4a566d; }
-.hr-m { display: flex; flex-wrap: wrap; gap: 4px; }
+.hr-m { display: flex; flex-wrap: wrap; gap: 5px; }
 .chip {
-  font-family: inherit; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
-  min-width: 42px; padding: 6px 7px; border-radius: 8px; cursor: pointer;
+  font-family: inherit; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+  min-width: 52px; padding: 10px 6px; border-radius: 10px; cursor: pointer;
   background: rgba(4,9,19,.45); color: var(--white); border: 1px solid rgba(255,255,255,.05);
   position: relative;
 }
 .chip.past { color: #4a566d; background: transparent; cursor: default; }
-.chip.live::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #56dc91; }
+.chip.live::after { content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: #56dc91; }
 .chip.late { color: #ffb08a; }
 .chip.next { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .chip.sel { background: var(--accent); color: #0b1220; }
@@ -1667,6 +1667,7 @@ function showTimer() {
   document.getElementById("tmLine").textContent = r.line;
   box.hidden = false;
   tickSelection();
+  warmPip();
 }
 
 function tickSelection() {
@@ -1775,22 +1776,50 @@ function ensurePip() {
   pipVideo.addEventListener("webkitpresentationmodechanged", upd);
 }
 
-async function togglePip() {
+// Brauser lubab pilt-pildis akna avada ainult otse puudutuse ajal.
+// Seepärast ei oota me siin midagi (await) enne akna küsimist:
+// video käivitatakse juba aja valimisel (warmPip), nupp ainult avab akna.
+function warmPip() {
+  if (!HTMLCanvasElement.prototype.captureStream) return;
+  try {
+    ensurePip();
+    drawPip();
+    const p = pipVideo.play();
+    if (p) p.catch(() => {});
+  } catch (e) {}
+}
+
+function togglePip() {
   if (!sel) return;
   if (!HTMLCanvasElement.prototype.captureStream) {
     alert("See brauser ei toeta ujuvat taimerit.");
     return;
   }
+
+  ensurePip();
+
+  if (document.pictureInPictureElement) {
+    document.exitPictureInPicture().catch(() => {});
+    return;
+  }
+  if (pipVideo.webkitPresentationMode === "picture-in-picture") {
+    pipVideo.webkitSetPresentationMode("inline");
+    return;
+  }
+
+  drawPip();
+  const playP = pipVideo.play();
+  if (playP) playP.catch(() => {});
+
+  if (pipVideo.readyState < 1) {
+    // video pole veel valmis – järgmine puudutus töötab
+    alert("Ujuv aken valmistub, puuduta nuppu uuesti.");
+    return;
+  }
+
   try {
-    ensurePip();
-    if (document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
-    if (pipVideo.webkitPresentationMode === "picture-in-picture") { pipVideo.webkitSetPresentationMode("inline"); return; }
-
-    drawPip();
-    await pipVideo.play();
-
     if (document.pictureInPictureEnabled && pipVideo.requestPictureInPicture) {
-      await pipVideo.requestPictureInPicture();
+      pipVideo.requestPictureInPicture().catch(e => alert("Ujuvat akent ei õnnestunud avada: " + e.message));
     } else if (pipVideo.webkitSupportsPresentationMode && pipVideo.webkitSupportsPresentationMode("picture-in-picture")) {
       pipVideo.webkitSetPresentationMode("picture-in-picture");
     } else {
