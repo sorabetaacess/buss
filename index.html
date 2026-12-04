@@ -683,6 +683,27 @@ header { justify-content: flex-end; }
 .ncat span { opacity: .6; font-weight: 700; }
 .ncat.on { color: #0b1220; background: #7fb4ff; border-color: transparent; }
 .news-list { display: flex; flex-direction: column; gap: 6px; }
+.news-box {
+  --brand: #7fb4ff;
+  display: flex; flex-direction: column; gap: 7px;
+  background: rgba(4,9,19,.35); border: 1px solid rgba(255,255,255,.07);
+  border-top: 3px solid var(--brand); border-radius: 14px; padding: 9px 8px 8px;
+}
+.news-box.delfi { --brand: #3dbbff; }
+.news-box.postimees { --brand: #ff5a5f; }
+.news-box + .news-box { margin-top: 6px; }
+.news-head { display: flex; align-items: center; gap: 8px; padding: 0 3px; }
+.news-head h2 { font-size: 13px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; }
+.news-logo {
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  background: var(--brand); color: #0b1220; font-size: 13px; font-weight: 900;
+}
+.news-upd { margin-left: auto; font-size: 10px; color: var(--muted); }
+.news-box .ncat.on { background: var(--brand); }
+.news-more {
+  font-family: inherit; font-size: 11px; font-weight: 800; color: var(--muted); cursor: pointer;
+  background: transparent; border: 1px dashed rgba(255,255,255,.12); border-radius: 10px; padding: 9px;
+}
 .news {
   display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--white);
   background: linear-gradient(115deg, #182337, #111a29); border: 1px solid var(--border);
@@ -697,6 +718,24 @@ header { justify-content: flex-end; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .news-meta { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.reader {
+  position: fixed; inset: 0; z-index: 60; background: #090d18;
+  display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+.reader[hidden] { display: none; }
+.reader-bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: #121a2b; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.reader-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.reader-title b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader-title small { font-size: 10px; color: var(--muted); }
+.reader-out { display: grid; place-items: center; text-decoration: none; }
+.reader-load { position: absolute; top: 70px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); }
+.reader-load[hidden] { display: none; }
+#rdFrame { flex: 1; width: 100%; border: none; background: #fff; }
+body.reading { overflow: hidden; }
 .news-plus { font-style: normal; font-size: 9px; font-weight: 900; color: #0b1220; background: #ffb547; border-radius: 4px; padding: 1px 5px; }
 
 /* ---- 7 päeva ilmaprognoos ---- */
@@ -1162,9 +1201,16 @@ header { justify-content: flex-end; }
 </div>
 
 <div class="panel" id="panelNews" hidden>
-  <div class="section"><span class="section-icon">📰</span><h2>Delfi</h2><span>Viimased uudised</span></div>
-  <div class="news-cats" id="newsCats"></div>
-  <div class="news-list" id="newsList"><div class="loc-msg">Laadimine…</div></div>
+  <div class="news-box delfi" data-src="delfi">
+    <div class="news-head"><span class="news-logo">D</span><h2>Delfi</h2><span class="news-upd" data-upd></span></div>
+    <div class="news-cats" data-cats></div>
+    <div class="news-list" data-list><div class="loc-msg">Laadimine…</div></div>
+  </div>
+  <div class="news-box postimees" data-src="postimees">
+    <div class="news-head"><span class="news-logo">P</span><h2>Postimees</h2><span class="news-upd" data-upd></span></div>
+    <div class="news-cats" data-cats></div>
+    <div class="news-list" data-list><div class="loc-msg">Laadimine…</div></div>
+  </div>
   <div class="bottom">
     <div class="updated" id="nUpdated">Ühendamine...</div>
     <button class="refresh" id="nRefresh" onclick="fetchNews()">↻ Uuenda</button>
@@ -1236,6 +1282,16 @@ header { justify-content: flex-end; }
 
 </div>
 
+</div>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
+  <div class="reader-bar">
+    <button class="icon-btn" onclick="closeArticle()" aria-label="Tagasi">‹</button>
+    <div class="reader-title"><b id="rdTitle">--</b><small>delfi.ee</small></div>
+    <a class="icon-btn reader-out" id="rdOut" href="#" target="_blank" rel="noopener noreferrer" aria-label="Ava brauseris">↗</a>
+  </div>
+  <div class="reader-load" id="rdLoad"><span class="spin">↻</span> Laadin artiklit…</div>
+  <iframe id="rdFrame" title="Artikkel" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
 
 <div class="sheet-bg" id="locBg" hidden onclick="closeLocSheet()"></div>
@@ -2365,12 +2421,51 @@ function openPip(loud) {
   }
 }
 
-/* ================= UUDISED (Delfi) ================= */
-// Delfi ametlik uudistevoog; lubab brauseripäringuid otse (CORS), Workerit pole vaja.
-const NEWS_URL = "https://api.delfi.ee/content-api-feed-exporter/v1/xml?channel[]=077cde60-2055-11ec-9724-0242c0a88502";
+/* ================= UUDISED (Delfi + Postimees) ================= */
+// Delfi voog lubab brauseril otse lugeda (CORS). Postimees ei luba, seega
+// GitHub Action kopeerib selle iga ~20 min järel faili data/postimees.xml.
+// Delfi artiklid avanevad rakenduse sees; Postimees keelab enda lehe
+// teise saidi sees näitamise, seega need avanevad brauseris.
 
-let newsItems = [];
-let newsCat = "Kõik";
+const NEWS_SHOW = 8;   // mitu uudist kastis enne "Näita kõiki"
+
+const NEWS_SOURCES = {
+  delfi: {
+    urls: ["https://api.delfi.ee/content-api-feed-exporter/v1/xml?channel[]=077cde60-2055-11ec-9724-0242c0a88502"],
+    inApp: true,
+    parse: doc => [...doc.getElementsByTagName("item")].map(it => {
+      const media = it.getElementsByTagName("media:content")[0] ||
+        [...it.getElementsByTagName("*")].find(e => e.localName === "content" && e.getAttribute("url"));
+      let img = media ? media.getAttribute("url") || "" : "";
+      if (img) img = img.replace(/([?&])w=\d+/, "$1w=240");
+      const type = nsText(it, "delfi:article_type");
+      return {
+        title: nsText(it, "title"), link: nsText(it, "link"),
+        cat: nsText(it, "category") || "Muu", date: new Date(nsText(it, "pubDate")),
+        paid: type === "Paid", ad: type === "contentMarketing",
+        comments: parseInt(nsText(it, "slash:comments")) || 0, img: safeUrl(img)
+      };
+    })
+  },
+  postimees: {
+    urls: ["data/postimees.xml", "https://www.postimees.ee/rss"],
+    inApp: false,
+    parse: doc => [...doc.getElementsByTagName("item")].map(it => {
+      const cats = [...it.getElementsByTagName("category")];
+      const sec = cats.find(c => /\/section\//.test(c.getAttribute("domain") || "")) || cats[1] || cats[0];
+      const enc = it.getElementsByTagName("enclosure")[0];
+      return {
+        title: nsText(it, "title"), link: nsText(it, "link"),
+        cat: sec ? sec.textContent.trim() : "Muu", date: new Date(nsText(it, "pubDate")),
+        paid: false, ad: false, comments: 0,
+        img: safeUrl(enc ? enc.getAttribute("url") || "" : "")
+      };
+    })
+  }
+};
+
+const newsState = {};   // src -> { items, cat, all, updated, error }
+Object.keys(NEWS_SOURCES).forEach(k => { newsState[k] = { items: [], cat: "Kõik", all: false, updated: null, error: false }; });
 let newsRefreshing = false;
 
 function nsText(item, tag) {
@@ -2379,6 +2474,7 @@ function nsText(item, tag) {
 }
 
 function timeAgo(date) {
+  if (isNaN(date)) return "";
   const s = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
   if (s < 60) return "just praegu";
   const m = Math.round(s / 60);
@@ -2392,57 +2488,122 @@ function safeUrl(u) {
   return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : "";
 }
 
-function parseNews(xml) {
-  const doc = new DOMParser().parseFromString(xml, "application/xml");
-  if (doc.getElementsByTagName("parsererror").length) throw new Error("Vigane voog");
-  return [...doc.getElementsByTagName("item")].map(it => {
-    const media = it.getElementsByTagName("media:content")[0] ||
-      [...it.getElementsByTagName("*")].find(e => e.localName === "content" && e.getAttribute("url"));
-    let img = media ? media.getAttribute("url") || "" : "";
-    if (img) img = img.replace(/([?&])w=\d+/, "$1w=240");
-    return {
-      title: nsText(it, "title"),
-      link: nsText(it, "link"),
-      cat: nsText(it, "category") || "Muu",
-      date: new Date(nsText(it, "pubDate")),
-      paid: nsText(it, "delfi:article_type") === "Paid",
-      ad: nsText(it, "delfi:article_type") === "contentMarketing",
-      comments: parseInt(nsText(it, "slash:comments")) || 0,
-      img: safeUrl(img)
-    };
-  }).filter(n => n.title && safeUrl(n.link) && !n.ad);
-}
+function newsBox(src) { return document.querySelector(`.news-box[data-src="${src}"]`); }
 
-function renderNews() {
+function renderNewsBox(src) {
+  const st = newsState[src], box = newsBox(src);
   const cats = {};
-  newsItems.forEach(n => { cats[n.cat] = (cats[n.cat] || 0) + 1; });
+  st.items.forEach(n => { cats[n.cat] = (cats[n.cat] || 0) + 1; });
   const catList = ["Kõik", ...Object.keys(cats).sort((a, b) => cats[b] - cats[a])];
-  if (!catList.includes(newsCat)) newsCat = "Kõik";
+  if (!catList.includes(st.cat)) st.cat = "Kõik";
 
-  document.getElementById("newsCats").innerHTML = catList.map(c =>
-    `<button class="ncat${c === newsCat ? " on" : ""}" data-cat="${escHtml(c)}">${escHtml(c)}${c === "Kõik" ? "" : ` <span>${cats[c]}</span>`}</button>`
-  ).join("");
+  box.querySelector("[data-cats]").innerHTML = st.items.length ? catList.map(c =>
+    `<button class="ncat${c === st.cat ? " on" : ""}" data-cat="${escHtml(c)}">${escHtml(c)}${c === "Kõik" ? "" : ` <span>${cats[c]}</span>`}</button>`
+  ).join("") : "";
 
-  const list = newsItems.filter(n => newsCat === "Kõik" || n.cat === newsCat);
-  document.getElementById("newsList").innerHTML = list.map(n => `
-    <a class="news" href="${n.link}" target="_blank" rel="noopener noreferrer">
+  const list = st.items.filter(n => st.cat === "Kõik" || n.cat === st.cat);
+  const shown = st.all ? list : list.slice(0, NEWS_SHOW);
+  const ext = NEWS_SOURCES[src].inApp ? "" : ' target="_blank" rel="noopener noreferrer"';
+  let html = shown.map(n => `
+    <a class="news" href="${n.link}"${ext}>
       ${n.img ? `<img class="news-img" src="${n.img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="news-img empty">📰</div>`}
       <div class="news-main">
         <b class="news-title">${escHtml(n.title)}</b>
         <span class="news-meta">
           ${n.paid ? '<i class="news-plus">Plus</i>' : ""}
-          <span>${escHtml(n.cat)}</span> · <span>${timeAgo(n.date)}</span>${n.comments ? ` · 💬 ${n.comments}` : ""}
+          <span>${escHtml(n.cat)}</span> · <span>${timeAgo(n.date)}</span>${n.comments ? ` · 💬 ${n.comments}` : ""}${NEWS_SOURCES[src].inApp ? "" : " · ↗"}
         </span>
       </div>
-    </a>`).join("") || '<div class="loc-msg">Uudiseid pole</div>';
+    </a>`).join("");
+  if (list.length > NEWS_SHOW) {
+    html += `<button class="news-more" data-more>${st.all ? "▴ Näita vähem" : `▾ Näita kõiki (${list.length})`}</button>`;
+  }
+  if (!list.length) html = `<div class="loc-msg">${st.error ? "Uudiseid ei õnnestunud laadida" : "Laadimine…"}</div>`;
+  box.querySelector("[data-list]").innerHTML = html;
+
+  box.querySelector("[data-upd]").textContent =
+    st.error && !st.items.length ? "viga" : st.updated ? "uusim " + timeAgo(st.updated) : "";
 }
 
-document.getElementById("newsCats").addEventListener("click", e => {
-  const b = e.target.closest("[data-cat]");
-  if (!b) return;
-  newsCat = b.dataset.cat;
-  renderNews();
-  document.getElementById("newsList").scrollTop = 0;
+async function loadNewsSource(src) {
+  const st = newsState[src], cfg = NEWS_SOURCES[src];
+  for (const url of cfg.urls) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) continue;
+      const doc = new DOMParser().parseFromString(await res.text(), "application/xml");
+      if (doc.getElementsByTagName("parsererror").length) continue;
+      const items = cfg.parse(doc).filter(n => n.title && safeUrl(n.link) && !n.ad);
+      if (!items.length) continue;
+      items.sort((a, b) => b.date - a.date);
+      st.items = items;
+      st.error = false;
+      st.updated = items[0].date;
+      renderNewsBox(src);
+      return true;
+    } catch (e) {}
+  }
+  st.error = true;
+  renderNewsBox(src);
+  return false;
+}
+
+/* ---- artikkel rakenduse sees (Delfi enda leht iframe'is) ---- */
+
+function openArticle(url, title) {
+  const frame = document.getElementById("rdFrame");
+  document.getElementById("rdTitle").textContent = title || "Artikkel";
+  document.getElementById("rdOut").href = url;
+  document.getElementById("rdLoad").hidden = false;
+  frame.onload = () => { document.getElementById("rdLoad").hidden = true; };
+  frame.src = url;
+  document.getElementById("reader").hidden = false;
+  document.body.classList.add("reading");
+  // telefoni "tagasi" nupp sulgeb artikli, mitte rakenduse
+  try { history.pushState({ reader: true }, ""); } catch (e) {}
+}
+
+function hideReader() {
+  const r = document.getElementById("reader");
+  if (r.hidden) return false;
+  r.hidden = true;
+  document.body.classList.remove("reading");
+  // vaheta iframe uue vastu: nii kaob ka artikli sees tekkinud ajalugu
+  const old = document.getElementById("rdFrame");
+  const fresh = document.createElement("iframe");
+  fresh.id = "rdFrame";
+  fresh.title = "Artikkel";
+  old.replaceWith(fresh);
+  return true;
+}
+
+function closeArticle() {
+  hideReader();
+  if (history.state && history.state.reader) history.back();   // eemalda meie lisatud ajaloo kirje
+}
+
+window.addEventListener("popstate", () => { hideReader(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("reader").hidden) closeArticle(); });
+
+document.getElementById("panelNews").addEventListener("click", e => {
+  const box = e.target.closest(".news-box");
+  if (!box) return;
+  const src = box.dataset.src, st = newsState[src];
+
+  const cat = e.target.closest("[data-cat]");
+  if (cat) { st.cat = cat.dataset.cat; st.all = false; renderNewsBox(src); return; }
+
+  if (e.target.closest("[data-more]")) {
+    st.all = !st.all;
+    renderNewsBox(src);
+    if (!st.all) box.scrollIntoView({ block: "start", behavior: "smooth" });
+    return;
+  }
+
+  const a = e.target.closest("a.news");
+  if (!a || !NEWS_SOURCES[src].inApp || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  openArticle(a.href, a.querySelector(".news-title")?.textContent);
 });
 
 async function fetchNews() {
@@ -2454,14 +2615,10 @@ async function fetchNews() {
   button.innerHTML = '<span class="spin">↻</span> Uuendan...';
   updated.textContent = "Andmete laadimine...";
   try {
-    const res = await fetch(NEWS_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error("Delfi " + res.status);
-    newsItems = parseNews(await res.text());
-    renderNews();
-    updated.textContent = "Uuendatud " + new Date().toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  } catch (e) {
-    if (!newsItems.length) document.getElementById("newsList").innerHTML = '<div class="loc-msg">Uudiseid ei õnnestunud laadida</div>';
-    updated.textContent = "Ühenduse viga";
+    const ok = await Promise.all(Object.keys(NEWS_SOURCES).map(loadNewsSource));
+    updated.textContent = ok.some(Boolean)
+      ? "Uuendatud " + new Date().toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      : "Ühenduse viga";
   } finally {
     newsRefreshing = false;
     button.disabled = false;
