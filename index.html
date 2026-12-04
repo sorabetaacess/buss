@@ -667,6 +667,38 @@ header { justify-content: flex-end; }
 .tabs { gap: 4px; padding: 4px; border-radius: 10px; }
 .tab { font-size: 13px; padding: 14px 4px; border-radius: 6px; }
 
+/* ---- 4 sakki: ikoon teksti kohal, et mahuks ---- */
+.tabs { grid-template-columns: repeat(4, 1fr); }
+.tab { flex-direction: column; gap: 3px; font-size: 10.5px; letter-spacing: .4px; padding: 9px 2px; line-height: 1; }
+.tab .ti { font-size: 17px; line-height: 1; letter-spacing: 0; }
+
+/* ---- uudised ---- */
+.news-cats { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.news-cats::-webkit-scrollbar { display: none; }
+.ncat {
+  flex-shrink: 0; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  color: var(--muted); background: rgba(4,9,19,.45); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px; padding: 6px 11px;
+}
+.ncat span { opacity: .6; font-weight: 700; }
+.ncat.on { color: #0b1220; background: #7fb4ff; border-color: transparent; }
+.news-list { display: flex; flex-direction: column; gap: 6px; }
+.news {
+  display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--white);
+  background: linear-gradient(115deg, #182337, #111a29); border: 1px solid var(--border);
+  border-radius: 12px; padding: 7px;
+}
+.news:active { transform: scale(.99); }
+.news-img { width: 92px; height: 58px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #0d1424; }
+.news-img.empty { display: grid; place-items: center; font-size: 22px; }
+.news-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.news-title {
+  font-size: 13px; font-weight: 750; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.news-meta { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.news-plus { font-style: normal; font-size: 9px; font-weight: 900; color: #0b1220; background: #ffb547; border-radius: 4px; padding: 1px 5px; }
+
 /* ---- 7 päeva ilmaprognoos ---- */
 .fc { display: flex; flex-direction: column; gap: 5px; }
 .fc-day {
@@ -745,6 +777,41 @@ header { justify-content: flex-end; }
 }
 .sheet-hint { font-size: 10px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .sheet-hint i { font-style: normal; display: inline-flex; align-items: center; gap: 4px; }
+.tap-mode { display: inline-flex; align-items: center; gap: 4px; }
+.tap-mode button {
+  font-family: inherit; font-size: 10px; font-weight: 800; cursor: pointer;
+  color: var(--muted); background: rgba(4,9,19,.45); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 7px; padding: 4px 8px;
+}
+.tap-mode button.on { color: #0b1220; background: var(--accent); border-color: transparent; }
+.tm-info { cursor: pointer; }
+
+.trip-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
+.tp {
+  display: grid; grid-template-columns: 62px 18px 1fr auto; align-items: center; gap: 8px;
+  width: 100%; text-align: left; font-family: inherit; color: var(--white); cursor: pointer;
+  background: transparent; border: none; border-radius: 10px; padding: 0 8px; min-height: 46px;
+}
+.tp:active { background: rgba(255,255,255,.05); }
+.tp-time { font-size: 18px; font-weight: 850; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+.tp-dot { position: relative; align-self: stretch; }
+.tp-dot::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 4px; background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.tp.first .tp-dot::before { top: 50%; }
+.tp.last .tp-dot::before { bottom: 50%; }
+.tp-dot::after {
+  content: ""; position: absolute; left: 3px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  border-radius: 50%; background: #0f1726; border: 3px solid var(--accent); box-sizing: border-box;
+}
+.tp-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-left { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tp.past { cursor: default; }
+.tp.past .tp-time, .tp.past .tp-name { color: #4a566d; }
+.tp.past .tp-dot::after { border-color: #4a566d; background: #4a566d; }
+.tp.past .tp-dot::before { background: #2b3446; }
+.tp.next { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tp.next .tp-dot::after { width: 16px; height: 16px; margin-top: -8px; left: 1px; background: var(--accent); }
+.tp.end .tp-name { color: var(--accent); font-weight: 850; }
+.tp.sel { box-shadow: 0 0 0 1px var(--accent) inset; }
 .sheet-list { flex: 1; min-height: 0; align-content: flex-start; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; overscroll-behavior: contain; }
 .hr { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: start; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
 .hr-h { font-size: 20px; font-weight: 900; color: var(--accent); padding-top: 9px; font-variant-numeric: tabular-nums; }
@@ -818,14 +885,15 @@ header { justify-content: flex-end; }
 <div class="app">
 
 <nav class="tabs">
-  <button class="tab active" id="tabBtnTransport" onclick="switchTab('transport')">🚏 Transport</button>
-  <button class="tab" id="tabBtnWeather" onclick="switchTab('weather')">🌤 Ilm</button>
-  <button class="tab" id="tabBtnCrypto" onclick="switchTab('crypto')">₿ Krüpto</button>
+  <button class="tab active" id="tabBtnTransport" onclick="switchTab('transport')"><span class="ti">🚏</span>Transport</button>
+  <button class="tab" id="tabBtnWeather" onclick="switchTab('weather')"><span class="ti">🌤</span>Ilm</button>
+  <button class="tab" id="tabBtnCrypto" onclick="switchTab('crypto')"><span class="ti">₿</span>Krüpto</button>
+  <button class="tab" id="tabBtnNews" onclick="switchTab('news')"><span class="ti">📰</span>Uudised</button>
 </nav>
 
 <div class="timer" id="timer" hidden>
   <span class="line-number" id="tmLine">1</span>
-  <div class="tm-info">
+  <div class="tm-info" id="tmInfo" role="button" tabindex="0" title="Näita sõidu peatusi">
     <span class="tm-count" id="tmCount">--</span>
     <span class="tm-sub" id="tmSub"></span>
   </div>
@@ -1093,6 +1161,16 @@ header { justify-content: flex-end; }
 
 </div>
 
+<div class="panel" id="panelNews" hidden>
+  <div class="section"><span class="section-icon">📰</span><h2>Delfi</h2><span>Viimased uudised</span></div>
+  <div class="news-cats" id="newsCats"></div>
+  <div class="news-list" id="newsList"><div class="loc-msg">Laadimine…</div></div>
+  <div class="bottom">
+    <div class="updated" id="nUpdated">Ühendamine...</div>
+    <button class="refresh" id="nRefresh" onclick="fetchNews()">↻ Uuenda</button>
+  </div>
+</div>
+
 <div class="panel" id="panelCrypto" hidden>
 
 <div class="total loading" id="total">
@@ -1176,6 +1254,22 @@ header { justify-content: flex-end; }
   <div class="loc-list" id="locSaved"></div>
 </div>
 
+<div class="sheet-bg" id="tripBg" hidden onclick="closeTrip()"></div>
+<div class="sheet trip-sheet" id="tripSheet" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <button class="icon-btn" onclick="tripBack()" aria-label="Tagasi">‹</button>
+    <span class="line-number" id="trLine">1</span>
+    <div class="sheet-title">
+      <b id="trTitle">--</b>
+      <small id="trSub">--</small>
+    </div>
+    <button class="icon-btn" onclick="closeTrip()" aria-label="Sulge">✕</button>
+  </div>
+  <div class="sheet-hint"><span>Puuduta peatust → taimer saabumiseni</span></div>
+  <div class="trip-list" id="trList"></div>
+</div>
+
 <div class="sheet-bg" id="sheetBg" hidden onclick="closeSheet()"></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="sheet-grip"></div>
@@ -1204,7 +1298,9 @@ header { justify-content: flex-end; }
     </div>
   </div>
   <div class="sheet-hint">
-    <span>Puuduta aega, et käivitada taimer</span>
+    <span class="tap-mode" id="tapMode">Puudutus:
+      <button data-mode="timer" class="on">⏱ Taimer</button><button data-mode="trip">🚏 Peatused</button>
+    </span>
     <i><span class="live-dot"></span> reaalaeg</i>
   </div>
   <div class="sheet-list" id="shList"></div>
@@ -1315,6 +1411,7 @@ function tickTimers() {
     if (count) count.textContent = minUntil(liveTimes[id]);
   }
   tickSelection();
+  if (trip) renderTrip(false);
 }
 
 async function fetchStop(key) {
@@ -1883,6 +1980,10 @@ document.getElementById("shList").addEventListener("click", e => {
   }
   const chip = e.target.closest(".chip");
   if (!chip || chip.classList.contains("past") || !sheetKey) return;
+  if (tapMode === "trip") {
+    openTrip(sheetKey, currentStop(sheetKey), +chip.dataset.s, +chip.dataset.t, chip.classList.contains("live"));
+    return;
+  }
   selectTime(sheetKey, +chip.dataset.s, +chip.dataset.t, chip.classList.contains("live"), currentStop(sheetKey));
   openPip(false);   // avaneb kohe ujuva aknana (sama puudutus)
   closeSheet();
@@ -1893,6 +1994,169 @@ document.querySelectorAll(".route[data-key]").forEach(el => {
 });
 
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* ================= SÕIDU PEATUSED (järgmised peatused ja saabumisajad) ================= */
+
+const TAP_MODE_KEY = "tapMode";
+let tapMode = "timer";   // "timer" = puudutus käivitab taimeri, "trip" = näitab sõidu peatusi
+try { tapMode = localStorage.getItem(TAP_MODE_KEY) === "trip" ? "trip" : "timer"; } catch (e) {}
+
+function setTapMode(m) {
+  tapMode = m;
+  try { localStorage.setItem(TAP_MODE_KEY, m); } catch (e) {}
+  document.querySelectorAll("#tapMode button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+}
+
+function serviceDay(date = new Date()) {
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
+  return { day, dow: String(TT.specialWd[day] || (date.getDay() || 7)) };
+}
+
+// Leia konkreetne sõit: liin, peatus ja plaaniline väljumisaeg (sek) -> { rt, pos, k }
+function findTrip(key, sid, sched) {
+  if (!TT) return null;
+  const r = ROUTES[key];
+  const { day, dow } = serviceDay();
+  const ids = sid ? new Set([sid]) : new Set(r.stops.map(s => TT.siri[s]).filter(Boolean));
+  const m = Math.round(sched / 60);
+  let best = null;
+  TT.routes.forEach(rt => {
+    if (rt.num !== r.line) return;
+    const last = rt.stops.length - 1;
+    if (r.dest && !r.dest.test(TT.names[rt.stops[last]] || "")) return;
+    rt.stops.forEach((s, pos) => {
+      if (!ids.has(s) || pos === last) return;
+      if (!rt.dec) rt.dec = explodeTimes(rt.times);
+      const d = rt.dec;
+      for (let k = 0; k < d.w; k++) {
+        if (!d.wd[k] || d.wd[k].indexOf(dow) < 0) continue;
+        if (d.vf[k] && d.vf[k] > day) continue;
+        if (d.vt[k] && d.vt[k] < day) continue;
+        const diff = Math.abs(d.times[pos * d.w + k] - m);
+        if (diff <= 1 && (!best || diff < best.diff)) best = { rt, pos, k, diff };
+      }
+    });
+  });
+  return best;
+}
+
+let trip = null;   // { key, sid, sched, t, live, stops: [{ sid, name, sched, est }] }
+
+function openTrip(key, sid, sched, t, live) {
+  const f = findTrip(key, sid, sched);
+  if (!f) { alert("Selle sõidu peatusi ei leitud sõiduplaanist."); return; }
+  const d = f.rt.dec, delay = live ? t - sched : 0;
+  const stops = [];
+  for (let i = f.pos; i < f.rt.stops.length; i++) {
+    const m = d.times[i * d.w + f.k];
+    if (typeof m !== "number" || isNaN(m)) continue;
+    const s = m * 60;
+    stops.push({ sid: f.rt.stops[i], name: stopName(f.rt.stops[i]), sched: s, est: s + delay });
+  }
+  trip = { key, sid, sched, t, live, delay, stops };
+
+  closeSheet();
+  const r = ROUTES[key];
+  const sh = document.getElementById("tripSheet");
+  sh.className = "sheet trip-sheet " + routeClass(r);
+  document.getElementById("trLine").textContent = r.line;
+  document.getElementById("trTitle").textContent = `${stops[0].name} → ${stops[stops.length - 1].name}`;
+  document.getElementById("tripBg").hidden = false;
+  sh.hidden = false;
+  renderTrip(true);
+  warmPip();
+}
+
+function closeTrip() {
+  trip = null;
+  document.getElementById("tripSheet").hidden = true;
+  document.getElementById("tripBg").hidden = true;
+}
+
+function tripBack() {
+  const key = trip && trip.key;
+  closeTrip();
+  if (key) openSheet(key);
+}
+
+// Ehitab nimekirja ühe korra; iga sekund uuendatakse ainult olemasolevaid ridu
+// (kui nimekiri iga sekund uuesti ehitada, võib puudutus kaduma minna).
+function renderTrip(rebuild) {
+  if (!trip) return;
+  const now = nowSeconds();
+  const x = stopIdx(trip.key);
+  const endSid = x ? x.line.stops[x.ei] : null;
+  const list = document.getElementById("trList");
+
+  if (rebuild || list.children.length !== trip.stops.length) {
+    const lateTxt = trip.delay >= 60 ? ` · hilineb ${Math.round(trip.delay / 60)} min`
+      : trip.delay <= -60 ? ` · ${Math.round(-trip.delay / 60)} min varem` : "";
+    document.getElementById("trSub").textContent =
+      `Väljub ${secToTime(trip.t)} · ${trip.stops.length} peatust · ${trip.live ? "reaalaeg" : "plaan"}${lateTxt}`;
+    list.innerHTML = trip.stops.map((s, i) => {
+      const cls = ["tp"];
+      if (i === 0) cls.push("first");
+      if (i === trip.stops.length - 1) cls.push("last");
+      if (s.sid === endSid) cls.push("end");
+      const approx = trip.delay && i > 0 ? "~" : "";
+      const icon = i === 0 ? "📍 " : s.sid === endSid ? "🏁 " : "";
+      return `<button class="${cls.join(" ")}" data-i="${i}">
+        <span class="tp-time">${approx}${secToTime(s.est)}</span>
+        <span class="tp-dot"></span>
+        <span class="tp-name">${icon}${escHtml(s.name)}</span>
+        <span class="tp-left"></span>
+      </button>`;
+    }).join("");
+  }
+
+  const nextI = trip.stops.findIndex(s => s.est > now);
+  [...list.children].forEach((el, i) => {
+    const s = trip.stops[i];
+    const diff = s.est - now;
+    el.classList.toggle("past", diff <= 0);
+    el.classList.toggle("next", i === nextI);
+    el.classList.toggle("sel", !!(sel && sel.arr && sel.sid === s.sid && sameTrip(sel.sched, s.sched)));
+    const left = diff <= 0 ? "" : diff < 60 ? "<1 min" : diff < 3600 ? `${Math.round(diff / 60)} min`
+      : `${Math.floor(diff / 3600)} h ${Math.round((diff % 3600) / 60)} min`;
+    const lt = el.querySelector(".tp-left");
+    if (lt.textContent !== left) lt.textContent = left;
+  });
+
+  if (rebuild) {
+    const target = list.querySelector(".tp.next");
+    if (target && nextI > 2) target.scrollIntoView({ block: "center" });
+    else list.scrollTop = 0;
+  }
+}
+
+// Puuduta peatust -> taimer saabumiseni sellesse peatusesse (ujuv aken avaneb kohe)
+document.getElementById("trList").addEventListener("click", e => {
+  const b = e.target.closest(".tp");
+  if (!b || !trip || b.classList.contains("past")) return;
+  const s = trip.stops[+b.dataset.i];
+  selectTime(trip.key, s.sched, s.est, false, s.sid, {
+    arr: +b.dataset.i > 0,
+    trip: { sid: trip.sid, sched: trip.sched, t: trip.t, live: trip.live }
+  });
+  openPip(false);
+  closeTrip();
+});
+
+document.getElementById("tapMode").addEventListener("click", e => {
+  const b = e.target.closest("button[data-mode]");
+  if (b) setTapMode(b.dataset.mode);
+});
+
+// Taimeri riba puudutus -> näita selle sõidu peatusi
+document.getElementById("tmInfo").addEventListener("click", () => {
+  if (!sel || !TT) return;
+  const o = sel.trip || { sid: sel.sid, sched: sel.sched, t: sel.t, live: sel.live };
+  openTrip(sel.key, o.sid, o.sched, o.t, o.live);
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeTrip(); });
+
+setTapMode(tapMode);
 
 /* ================= VALITUD AJA TAIMER ================= */
 
@@ -1908,8 +2172,9 @@ function saveSel() {
   } catch (e) {}
 }
 
-function selectTime(key, sched, t, live, sid = null) {
-  sel = { key, sched, t, live, date: localDateStr(), sid, stop: sid ? stopName(sid) : null };
+function selectTime(key, sched, t, live, sid = null, extra = {}) {
+  sel = { key, sched, t, live, date: localDateStr(), sid, stop: sid ? stopName(sid) : null,
+          arr: !!extra.arr, trip: extra.trip || null };
   saveSel();
   showTimer();
   markSelectedSlots();
@@ -1964,7 +2229,7 @@ function tickSelection() {
   document.getElementById("tmCount").textContent = bigCountdown(sel.t);
   const late = sel.live && sel.t - sel.sched >= 60 ? ` (+${Math.round((sel.t - sel.sched) / 60)} min)` : "";
   document.getElementById("tmSub").textContent =
-    `${secToTime(sel.t)}${late} · ${sel.stop ? "📍 " + sel.stop : r.title} · ${sel.live ? "reaalaeg" : "plaan"}`;
+    `${sel.arr ? "Saabub " : ""}${secToTime(sel.t)}${late} · ${sel.stop ? (sel.arr ? "🏁 " : "📍 ") + sel.stop : r.title} · ${sel.live ? "reaalaeg" : "plaan"} · 🚏 peatused`;
   drawPip();
 }
 
@@ -2031,7 +2296,7 @@ function drawPip() {
   // alumine rida
   g.fillStyle = "#8290a8";
   g.font = `700 30px ${font}`;
-  let foot = `Väljub ${secToTime(sel.t)} · ${sel.stop ? sel.stop : (sel.live ? "reaalaeg" : "plaan")}`;
+  let foot = `${sel.arr ? "Saabub" : "Väljub"} ${secToTime(sel.t)} · ${sel.stop ? sel.stop : (sel.live ? "reaalaeg" : "plaan")}`;
   while (g.measureText(foot).width > W - 50 && foot.length > 10) foot = foot.slice(0, -2);
   g.fillText(foot, W / 2 + 7, 318);
 }
@@ -2100,6 +2365,110 @@ function openPip(loud) {
   }
 }
 
+/* ================= UUDISED (Delfi) ================= */
+// Delfi ametlik uudistevoog; lubab brauseripäringuid otse (CORS), Workerit pole vaja.
+const NEWS_URL = "https://api.delfi.ee/content-api-feed-exporter/v1/xml?channel[]=077cde60-2055-11ec-9724-0242c0a88502";
+
+let newsItems = [];
+let newsCat = "Kõik";
+let newsRefreshing = false;
+
+function nsText(item, tag) {
+  const el = item.getElementsByTagName(tag)[0];
+  return el ? el.textContent.trim() : "";
+}
+
+function timeAgo(date) {
+  const s = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000));
+  if (s < 60) return "just praegu";
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min tagasi`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} h tagasi`;
+  return date.toLocaleDateString("et-EE", { day: "numeric", month: "numeric" });
+}
+
+function safeUrl(u) {
+  return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : "";
+}
+
+function parseNews(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("Vigane voog");
+  return [...doc.getElementsByTagName("item")].map(it => {
+    const media = it.getElementsByTagName("media:content")[0] ||
+      [...it.getElementsByTagName("*")].find(e => e.localName === "content" && e.getAttribute("url"));
+    let img = media ? media.getAttribute("url") || "" : "";
+    if (img) img = img.replace(/([?&])w=\d+/, "$1w=240");
+    return {
+      title: nsText(it, "title"),
+      link: nsText(it, "link"),
+      cat: nsText(it, "category") || "Muu",
+      date: new Date(nsText(it, "pubDate")),
+      paid: nsText(it, "delfi:article_type") === "Paid",
+      ad: nsText(it, "delfi:article_type") === "contentMarketing",
+      comments: parseInt(nsText(it, "slash:comments")) || 0,
+      img: safeUrl(img)
+    };
+  }).filter(n => n.title && safeUrl(n.link) && !n.ad);
+}
+
+function renderNews() {
+  const cats = {};
+  newsItems.forEach(n => { cats[n.cat] = (cats[n.cat] || 0) + 1; });
+  const catList = ["Kõik", ...Object.keys(cats).sort((a, b) => cats[b] - cats[a])];
+  if (!catList.includes(newsCat)) newsCat = "Kõik";
+
+  document.getElementById("newsCats").innerHTML = catList.map(c =>
+    `<button class="ncat${c === newsCat ? " on" : ""}" data-cat="${escHtml(c)}">${escHtml(c)}${c === "Kõik" ? "" : ` <span>${cats[c]}</span>`}</button>`
+  ).join("");
+
+  const list = newsItems.filter(n => newsCat === "Kõik" || n.cat === newsCat);
+  document.getElementById("newsList").innerHTML = list.map(n => `
+    <a class="news" href="${n.link}" target="_blank" rel="noopener noreferrer">
+      ${n.img ? `<img class="news-img" src="${n.img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="news-img empty">📰</div>`}
+      <div class="news-main">
+        <b class="news-title">${escHtml(n.title)}</b>
+        <span class="news-meta">
+          ${n.paid ? '<i class="news-plus">Plus</i>' : ""}
+          <span>${escHtml(n.cat)}</span> · <span>${timeAgo(n.date)}</span>${n.comments ? ` · 💬 ${n.comments}` : ""}
+        </span>
+      </div>
+    </a>`).join("") || '<div class="loc-msg">Uudiseid pole</div>';
+}
+
+document.getElementById("newsCats").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]");
+  if (!b) return;
+  newsCat = b.dataset.cat;
+  renderNews();
+  document.getElementById("newsList").scrollTop = 0;
+});
+
+async function fetchNews() {
+  if (newsRefreshing) return;
+  newsRefreshing = true;
+  const button = document.getElementById("nRefresh");
+  const updated = document.getElementById("nUpdated");
+  button.disabled = true;
+  button.innerHTML = '<span class="spin">↻</span> Uuendan...';
+  updated.textContent = "Andmete laadimine...";
+  try {
+    const res = await fetch(NEWS_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("Delfi " + res.status);
+    newsItems = parseNews(await res.text());
+    renderNews();
+    updated.textContent = "Uuendatud " + new Date().toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (e) {
+    if (!newsItems.length) document.getElementById("newsList").innerHTML = '<div class="loc-msg">Uudiseid ei õnnestunud laadida</div>';
+    updated.textContent = "Ühenduse viga";
+  } finally {
+    newsRefreshing = false;
+    button.disabled = false;
+    button.innerHTML = "↻ Uuenda";
+  }
+}
+
 /* ================= SAKID ================= */
 
 let activeTab = "transport";
@@ -2109,6 +2478,8 @@ function applyTab(name) {
   document.getElementById("panelTransport").hidden = name !== "transport";
   document.getElementById("panelWeather").hidden = name !== "weather";
   document.getElementById("panelCrypto").hidden = name !== "crypto";
+  document.getElementById("panelNews").hidden = name !== "news";
+  document.getElementById("tabBtnNews").classList.toggle("active", name === "news");
   document.getElementById("tabBtnTransport").classList.toggle("active", name === "transport");
   document.getElementById("tabBtnWeather").classList.toggle("active", name === "weather");
   document.getElementById("tabBtnCrypto").classList.toggle("active", name === "crypto");
@@ -2119,6 +2490,7 @@ function switchTab(name) {
   try { localStorage.setItem("activeTab", name); } catch (e) {}
   if (name === "crypto") fetchCrypto();
   else if (name === "weather") fetchWeather();
+  else if (name === "news") fetchNews();
   else fetchAll();
 }
 
@@ -2563,7 +2935,7 @@ async function fetchCrypto() {
 
 let savedTab = "transport";
 try { savedTab = localStorage.getItem("activeTab") || "transport"; } catch (e) {}
-applyTab(savedTab === "crypto" || savedTab === "weather" ? savedTab : "transport");
+applyTab(["crypto", "weather", "news"].includes(savedTab) ? savedTab : "transport");
 renderHoldings();
 
 try {
@@ -2578,7 +2950,8 @@ try {
 const ttReady = loadTimetable();
 applyAllCardStops();
 
-if (activeTab === "crypto") fetchCrypto();
+if (activeTab === "news") fetchNews();
+else if (activeTab === "crypto") fetchCrypto();
 else if (activeTab === "weather") fetchWeather();
 else fetchAll();
 
@@ -2593,6 +2966,7 @@ warmPip();   // video valmis enne esimest puudutust
 setInterval(() => { if (activeTab === "transport" || sel) fetchAll(); }, 30000);
 setInterval(() => { if (activeTab === "weather") fetchWeather(); }, 300000);
 setInterval(() => { if (activeTab === "crypto") fetchCrypto(); }, 30000);
+setInterval(() => { if (activeTab === "news") fetchNews(); }, 300000);
 setInterval(tickTimers,1000);
 </script>
 
